@@ -41,6 +41,9 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.ogg': 'audio/ogg',
 }
 
 function defaultState() {
@@ -381,7 +384,7 @@ function applyLocationUpdate({
   return buildPayload()
 }
 
-function serveStatic(reqPath, res) {
+function serveStatic(req, reqPath, res) {
   const indexHtml = path.join(DIST_DIR, 'index.html')
   if (!fs.existsSync(indexHtml)) {
     return false
@@ -403,12 +406,76 @@ function serveStatic(reqPath, res) {
 
   const ext = path.extname(fileToServe).toLowerCase()
   const contentType = MIME_TYPES[ext] || 'application/octet-stream'
+  const totalSize = fs.statSync(fileToServe).size
+  const cacheControl =
+    fileToServe === indexHtml ? 'no-cache' : 'public, max-age=31536000, immutable'
+  const isHead = req.method === 'HEAD'
+  const rangeHeader = req.headers.range
+
+  if (typeof rangeHeader === 'string' && rangeHeader.startsWith('bytes=')) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim())
+    if (!match) {
+      res.writeHead(416, { 'Content-Range': `bytes */${totalSize}` })
+      res.end()
+      return true
+    }
+
+    const startRaw = match[1]
+    const endRaw = match[2]
+    let start
+    let end
+
+    if (startRaw === '' && endRaw !== '') {
+      const suffixLength = Number(endRaw)
+      if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
+        res.writeHead(416, { 'Content-Range': `bytes */${totalSize}` })
+        res.end()
+        return true
+      }
+      start = Math.max(0, totalSize - suffixLength)
+      end = totalSize - 1
+    } else {
+      start = startRaw === '' ? 0 : Number(startRaw)
+      end = endRaw === '' ? totalSize - 1 : Math.min(Number(endRaw), totalSize - 1)
+    }
+
+    if (
+      !Number.isFinite(start) ||
+      !Number.isFinite(end) ||
+      start < 0 ||
+      start >= totalSize ||
+      end < start
+    ) {
+      res.writeHead(416, { 'Content-Range': `bytes */${totalSize}` })
+      res.end()
+      return true
+    }
+
+    res.writeHead(206, {
+      'Content-Type': contentType,
+      'Content-Range': `bytes ${start}-${end}/${totalSize}`,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(end - start + 1),
+      'Cache-Control': cacheControl,
+    })
+    if (isHead) {
+      res.end()
+      return true
+    }
+    fs.createReadStream(fileToServe, { start, end }).pipe(res)
+    return true
+  }
 
   res.writeHead(200, {
     'Content-Type': contentType,
-    'Cache-Control':
-      fileToServe === indexHtml ? 'no-cache' : 'public, max-age=31536000, immutable',
+    'Content-Length': String(totalSize),
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': cacheControl,
   })
+  if (isHead) {
+    res.end()
+    return true
+  }
   fs.createReadStream(fileToServe).pipe(res)
   return true
 }
@@ -688,8 +755,8 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
-  if (!pathname.startsWith('/api/') && req.method === 'GET') {
-    if (serveStatic(pathname, res)) {
+  if (!pathname.startsWith('/api/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    if (serveStatic(req, pathname, res)) {
       return
     }
   }

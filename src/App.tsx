@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AmbientMusicPlayer } from './components/AmbientMusicPlayer'
 import { AttractionsSection } from './components/AttractionsSection'
 import { FaqSection } from './components/FaqSection'
 import { Footer } from './components/Footer'
@@ -60,6 +61,7 @@ function PublicLandingPage() {
         <FaqSection />
       </main>
       <Footer />
+      <AmbientMusicPlayer />
     </div>
   )
 }
