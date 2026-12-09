@@ -36,17 +36,17 @@ export function Hero({
         <img
           src="/photos/carreata-papai-mamae-noel.jpg"
           alt="Papai Noel e Mamãe Noel acenando na picape iluminada da Netgo"
-          className="absolute inset-y-0 right-0 h-full w-full object-cover object-[50%_24%] opacity-85 md:w-[68%] md:opacity-95 md:[mask-image:linear-gradient(to_right,transparent_0%,black_28%,black_100%)] lg:w-[58%]"
+          className="absolute inset-y-0 right-0 h-full w-full object-cover object-[42%_26%] opacity-85 md:w-[58%] md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,black_22%,black_100%)] lg:w-[52%]"
         />
 
         {/* Directional Netgo royal-blue scrims for seamless blending and crisp white typography */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#031E5C] via-[#031E5C]/85 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#031E5C] from-35% via-[#031E5C]/70 via-52% to-transparent to-70%"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#031E5C] via-[#031E5C]/25 to-[#031E5C]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#031E5C]/90 via-transparent to-[#031E5C]/35"
         />
       </div>
 
