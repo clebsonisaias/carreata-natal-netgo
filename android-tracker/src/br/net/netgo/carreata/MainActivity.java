@@ -55,8 +55,11 @@ public class MainActivity extends Activity implements TrackerState.Listener {
     private Button btnStatusMoving;
     private Button btnStatusPhoto;
     private Button btnUpdateNote;
+    private Button btnToggleAdvanced;
     private Button btnTestServer;
     private Button btnBattery;
+
+    private View layoutAdvancedSettings;
 
     private EditText etNote;
     private EditText etServerUrl;
@@ -114,6 +117,8 @@ public class MainActivity extends Activity implements TrackerState.Listener {
         btnStatusMoving = findViewById(R.id.btn_status_moving);
         btnStatusPhoto = findViewById(R.id.btn_status_photo);
         btnUpdateNote = findViewById(R.id.btn_update_note);
+        btnToggleAdvanced = findViewById(R.id.btn_toggle_advanced);
+        layoutAdvancedSettings = findViewById(R.id.layout_advanced_settings);
         btnTestServer = findViewById(R.id.btn_test_server);
         btnBattery = findViewById(R.id.btn_battery);
 
@@ -160,6 +165,14 @@ public class MainActivity extends Activity implements TrackerState.Listener {
             saveServerAndPin();
             notifyServiceMetaUpdate();
             Toast.makeText(this, "Aviso atualizado.", Toast.LENGTH_SHORT).show();
+        });
+
+        btnToggleAdvanced.setOnClickListener(v -> {
+            boolean show = layoutAdvancedSettings.getVisibility() != View.VISIBLE;
+            layoutAdvancedSettings.setVisibility(show ? View.VISIBLE : View.GONE);
+            btnToggleAdvanced.setText(show
+                    ? "Ocultar configurações avançadas"
+                    : "Configurações avançadas (mostrar)");
         });
 
         btnTestServer.setOnClickListener(v -> {
