@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 server/.live-state.json
+data/
 android-tracker/build
 android-tracker/debug.keystore
 

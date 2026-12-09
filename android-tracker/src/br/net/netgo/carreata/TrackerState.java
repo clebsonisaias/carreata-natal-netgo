@@ -13,7 +13,7 @@ public final class TrackerState {
     public static final String KEY_STATUS = "status";
     public static final String KEY_NOTE = "note";
 
-    public static final String DEFAULT_SERVER_URL = "http://ueqvbafekl9ou0dhp53qnqdn.170.82.252.195.sslip.io";
+    public static final String DEFAULT_SERVER_URL = "https://natal.netgo.net.br";
     public static final String DEFAULT_PIN = "netgo2026";
     public static final String DEFAULT_CITY_ID = "natal";
     public static final String DEFAULT_STATUS = "em_andamento";

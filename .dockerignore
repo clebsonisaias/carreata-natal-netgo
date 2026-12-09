@@ -3,4 +3,5 @@ dist
 android-tracker
 .git
 server/.live-state.json
+data
 *.log

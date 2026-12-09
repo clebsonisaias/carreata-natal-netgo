@@ -1,15 +1,18 @@
 import L from 'leaflet'
 import {
+  BellRing,
   Calendar,
   Camera,
+  CheckCircle2,
   Clock,
   LocateFixed,
   MapPin,
   Navigation,
   Radio,
+  Share2,
   Users,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type CityId, type RouteStop, SITE_CONFIG } from '../data/carreata'
 import {
   formatSecondsAgo,
@@ -17,6 +20,12 @@ import {
   type LiveLocationState,
   type ViewerLocationStatus,
 } from '../types/live'
+import {
+  computeRouteProgress,
+  formatDistance,
+  haversineMeters,
+  playProximityChime,
+} from '../utils/geo'
 
 interface RouteMapSectionProps {
   selectedCityId: CityId
@@ -64,19 +73,13 @@ function createSantaIcon(): L.DivIcon {
       <div class="carreata-truck-pin" aria-label="Papai Noel da Carreata Netgo ao vivo">
         <span class="carreata-truck-ring"></span>
         <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Pom-pom & Santa hat -->
           <circle cx="24" cy="7" r="2.4" fill="#FFFFFF" />
           <path d="M9 14C9.8 8.5 14.2 5.5 22.5 7C19.5 9.5 22.5 11.5 23 14H9Z" fill="#C81E32" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round" />
-          <!-- Hat white brim -->
           <rect x="8" y="13" width="16" height="3.2" rx="1.6" fill="#FFFFFF" />
-          <!-- Face -->
           <circle cx="16" cy="18.2" r="4.2" fill="#FDE0C8" />
-          <!-- Eyes -->
           <circle cx="14.4" cy="17.6" r="0.75" fill="#0B1B3B" />
           <circle cx="17.6" cy="17.6" r="0.75" fill="#0B1B3B" />
-          <!-- Rosy nose -->
           <circle cx="16" cy="18.8" r="0.9" fill="#FF5E10" />
-          <!-- White beard -->
           <path d="M10.5 19.2C10.5 23.2 12.9 26.2 16 26.2C19.1 26.2 21.5 23.2 21.5 19.2C19.8 20.4 18 20.6 16 20.6C14 20.6 12.2 20.4 10.5 19.2Z" fill="#FFFFFF" />
         </svg>
       </div>
@@ -179,6 +182,7 @@ export function RouteMapSection({
   const boundsRef = useRef<L.LatLngBounds | null>(null)
   const followSantaRef = useRef(followSanta)
   followSantaRef.current = followSanta
+  const chimePlayedRef = useRef(false)
 
   const hasLiveSignal =
     live.active && live.lat !== null && live.lng !== null
@@ -186,6 +190,52 @@ export function RouteMapSection({
     hasLiveSignal && live.cityId === activeCity.id
   const liveCityName =
     SITE_CONFIG.cities.find((city) => city.id === live.cityId)?.cityName ?? ''
+
+  // Compute live distance from viewer to Papai Noel
+  const distanceToSantaMeters = useMemo(() => {
+    if (
+      !isSantaInSelectedCity ||
+      !viewerLocation ||
+      live.lat === null ||
+      live.lng === null
+    ) {
+      return null
+    }
+    return haversineMeters(
+      [viewerLocation.lat, viewerLocation.lng],
+      [live.lat, live.lng],
+    )
+  }, [isSantaInSelectedCity, viewerLocation, live.lat, live.lng])
+
+  const isSantaNearby =
+    distanceToSantaMeters !== null && distanceToSantaMeters <= 500
+
+  // Play warm proximity chime once per session when Santa gets within 500m
+  useEffect(() => {
+    if (isSantaNearby && !chimePlayedRef.current) {
+      chimePlayedRef.current = true
+      playProximityChime()
+    }
+  }, [isSantaNearby])
+
+  // Compute automatic stop progress along active city's KMZ route
+  const routeProgress = useMemo(() => {
+    if (!isSantaInSelectedCity || live.lat === null || live.lng === null) {
+      return null
+    }
+    return computeRouteProgress(
+      [live.lat, live.lng],
+      activeCity.routePath,
+      activeCity.stops,
+    )
+  }, [isSantaInSelectedCity, live.lat, live.lng, activeCity.routePath, activeCity.stops])
+
+  const whatsappShareUrl = useMemo(() => {
+    const text = hasLiveSignal
+      ? `A Carreata de Natal Netgo está ao vivo em ${liveCityName}! Veja o Papai Noel no mapa: https://natal.netgo.net.br`
+      : `Confira o roteiro da Carreata de Natal Netgo em ${activeCity.cityName} (${activeCity.shortDate}): https://natal.netgo.net.br`
+    return `https://wa.me/?text=${encodeURIComponent(text)}`
+  }, [hasLiveSignal, liveCityName, activeCity.cityName, activeCity.shortDate])
 
   // Keep activeStopId aligned with the first stop when switching cities
   useEffect(() => {
@@ -244,7 +294,6 @@ export function RouteMapSection({
     routeLayer.clearLayers()
     markersRef.current.clear()
 
-    // Dual-layer Netgo Orange route line: outer soft glow + crisp inner path
     L.polyline(activeCity.routePath, {
       color: '#FF5E10',
       weight: 10,
@@ -505,58 +554,103 @@ export function RouteMapSection({
           <div
             role="status"
             aria-live="polite"
-            className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-[#FF5E10]/40 bg-[#04379E] px-5 py-4 text-white shadow-[0_14px_34px_rgba(4,55,158,0.22)] sm:flex-row sm:items-center"
+            className="mt-6 rounded-2xl border border-[#FF5E10]/40 bg-[#04379E] px-5 py-4 text-white shadow-[0_14px_34px_rgba(4,55,158,0.22)]"
           >
-            <div className="flex items-start gap-3.5 sm:items-center">
-              <span className="relative mt-1 flex h-3.5 w-3.5 shrink-0 sm:mt-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5E10] opacity-80" />
-                <span className="relative inline-flex h-3.5 w-3.5 rounded-full border border-white bg-[#FF5E10]" />
-              </span>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3.5 sm:items-center">
+                <span className="relative mt-1 flex h-3.5 w-3.5 shrink-0 sm:mt-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5E10] opacity-80" />
+                  <span className="relative inline-flex h-3.5 w-3.5 rounded-full border border-white bg-[#FF5E10]" />
+                </span>
 
-              <div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="rounded-full bg-[#FF5E10] px-2.5 py-0.5 text-xs font-semibold text-white">
-                    Ao vivo em {liveCityName}
-                  </span>
-                  <span className="text-sm font-semibold text-white">
-                    {LIVE_STATUS_LABELS[live.status]}
-                  </span>
-                  <span className="text-xs text-[#DBE6FF]">
-                    {isStale
-                      ? 'Sinal aguardando nova atualização'
-                      : `Atualizado ${formatSecondsAgo(secondsSinceUpdate)}`}
-                  </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="rounded-full bg-[#FF5E10] px-2.5 py-0.5 text-xs font-semibold text-white">
+                      Ao vivo em {liveCityName}
+                    </span>
+                    <span className="text-sm font-semibold text-white">
+                      {LIVE_STATUS_LABELS[live.status]}
+                    </span>
+                    <span className="text-xs text-[#DBE6FF]">
+                      {isStale
+                        ? 'Sinal aguardando nova atualização'
+                        : `Atualizado ${formatSecondsAgo(secondsSinceUpdate)}`}
+                    </span>
+                  </div>
+
+                  {live.note && (
+                    <p className="mt-1 text-sm text-[#E6EEFF]">{live.note}</p>
+                  )}
                 </div>
+              </div>
 
-                {live.note && (
-                  <p className="mt-1 text-sm text-[#E6EEFF]">{live.note}</p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {distanceToSantaMeters !== null && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      isSantaNearby
+                        ? 'bg-[#FF5E10] text-white shadow-sm'
+                        : 'bg-[#031E5C]/80 text-[#FFB38A]'
+                    }`}
+                  >
+                    <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isSantaNearby
+                      ? `Chegando perto! A ${formatDistance(distanceToSantaMeters)} de você!`
+                      : `A ${formatDistance(distanceToSantaMeters)} de você`}
+                  </span>
+                )}
+
+                {live.viewers > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#031E5C]/70 px-3 py-1.5 text-xs font-medium text-white">
+                    <Users className="h-3.5 w-3.5 text-[#FF5E10]" aria-hidden="true" />
+                    {live.viewers} acompanhando
+                  </span>
+                )}
+
+                {selectedCityId !== live.cityId && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectCity(live.cityId)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#FF5E10] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#E54E05]"
+                  >
+                    <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+                    Ir para {liveCityName}
+                  </button>
                 )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {live.viewers > 0 && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#031E5C]/70 px-3 py-1.5 text-xs font-medium text-white">
-                  <Users className="h-3.5 w-3.5 text-[#FF5E10]" aria-hidden="true" />
-                  {live.viewers} acompanhando
-                </span>
-              )}
-
-              {selectedCityId !== live.cityId && (
-                <button
-                  type="button"
-                  onClick={() => onSelectCity(live.cityId)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5E10] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#E54E05]"
-                >
-                  <Radio className="h-3.5 w-3.5" aria-hidden="true" />
-                  Ir para {liveCityName}
-                </button>
-              )}
-            </div>
+            {routeProgress?.isOnRoute && (
+              <div className="mt-3.5 border-t border-white/15 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#DBE6FF]">
+                  <span>
+                    {routeProgress.nextStopName ? (
+                      <>
+                        Próxima parada:{' '}
+                        <strong className="text-white">
+                          {routeProgress.nextStopName}
+                        </strong>
+                      </>
+                    ) : (
+                      'Reta final do percurso'
+                    )}
+                  </span>
+                  <span className="font-semibold text-[#FFB38A]">
+                    {routeProgress.progressPercent}% do trajeto
+                  </span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#031E5C]">
+                  <div
+                    className="h-full rounded-full bg-[#FF5E10] transition-all duration-500"
+                    style={{ width: `${routeProgress.progressPercent}%` }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Viewer Waiting Location Opt-in Bar */}
+        {/* Viewer Waiting Location Opt-in & WhatsApp Share Bar */}
         <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-[#04379E]/15 bg-[#F4F7FC] px-5 py-3.5 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3 sm:items-center">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#04379E]/10 text-[#04379E] sm:mt-0">
@@ -591,6 +685,15 @@ export function RouteMapSection({
                   : 'Ativar minha localização'}
               </button>
             )}
+            <a
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#04379E] transition-colors hover:border-[#FF5E10] hover:text-[#FF5E10]"
+            >
+              <Share2 className="h-3.5 w-3.5 text-[#FF5E10]" aria-hidden="true" />
+              Avisar no WhatsApp
+            </a>
           </div>
         </div>
 
@@ -708,6 +811,9 @@ export function RouteMapSection({
                   const isActive = stop.id === activeStopId
                   const isPhoto = stop.kind === 'Parada para fotos'
                   const isLast = index === activeCity.stops.length - 1
+                  const progressState = routeProgress?.isOnRoute
+                    ? routeProgress.stopStatuses[stop.id]
+                    : undefined
 
                   return (
                     <li key={stop.id} className="relative">
@@ -722,21 +828,31 @@ export function RouteMapSection({
                         type="button"
                         onClick={() => handleSelectStop(stop)}
                         className={`relative flex w-full items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors ${
-                          isActive
-                            ? 'border-[#04379E] bg-white shadow-sm'
-                            : 'border-slate-200 bg-white/80 hover:border-[#04379E]/45 hover:bg-white'
+                          progressState === 'next'
+                            ? 'border-[#FF5E10] bg-white shadow-sm'
+                            : isActive
+                              ? 'border-[#04379E] bg-white shadow-sm'
+                              : progressState === 'passed'
+                                ? 'border-slate-200 bg-white/60 opacity-80 hover:opacity-100'
+                                : 'border-slate-200 bg-white/80 hover:border-[#04379E]/45 hover:bg-white'
                         }`}
                       >
                         <span
                           className={`relative z-10 mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold text-white ${
-                            isActive
-                              ? 'border-[#FF5E10] bg-[#FF5E10]'
-                              : isPhoto
-                                ? 'border-[#FF5E10] bg-[#04379E]'
-                                : 'border-white bg-[#04379E]'
+                            progressState === 'passed'
+                              ? 'border-slate-300 bg-slate-400'
+                              : isActive || progressState === 'next'
+                                ? 'border-[#FF5E10] bg-[#FF5E10]'
+                                : isPhoto
+                                  ? 'border-[#FF5E10] bg-[#04379E]'
+                                  : 'border-white bg-[#04379E]'
                           }`}
                         >
-                          {stop.order}
+                          {progressState === 'passed' ? (
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            stop.order
+                          )}
                         </span>
 
                         <div className="min-w-0 flex-1">
@@ -754,9 +870,21 @@ export function RouteMapSection({
                               {stop.kind}
                             </span>
 
-                            <span className="rounded-md bg-[#F4F7FC] px-2 py-0.5 text-xs font-semibold text-[#04379E]">
-                              {stop.time}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {progressState === 'next' && (
+                                <span className="rounded-full bg-[#FF5E10] px-2 py-0.5 text-[11px] font-semibold text-white">
+                                  Próxima parada
+                                </span>
+                              )}
+                              {progressState === 'passed' && (
+                                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                                  Passou
+                                </span>
+                              )}
+                              <span className="rounded-md bg-[#F4F7FC] px-2 py-0.5 text-xs font-semibold text-[#04379E]">
+                                {stop.time}
+                              </span>
+                            </div>
                           </div>
 
                           <p className="mt-1 text-base font-semibold text-[#0B1B3B]">

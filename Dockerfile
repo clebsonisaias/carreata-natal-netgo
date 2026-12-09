@@ -15,6 +15,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3001
 ENV HOST=0.0.0.0
+ENV DATA_DIR=/app/data
+
+RUN mkdir -p /app/data
 
 COPY package.json ./
 COPY --from=builder /app/dist ./dist

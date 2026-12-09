@@ -1,4 +1,4 @@
-import { MapPin, Radio } from 'lucide-react'
+import { MapPin, Radio, Share2 } from 'lucide-react'
 import { type CityId, SITE_CONFIG } from '../data/carreata'
 import type { LiveLocationState } from '../types/live'
 
@@ -19,6 +19,12 @@ export function Hero({
     Boolean(live?.active) && live?.lat !== null && live?.lng !== null
   const liveCityName =
     SITE_CONFIG.cities.find((c) => c.id === live?.cityId)?.shortName ?? ''
+
+  const shareText =
+    hasLiveSignal && liveCityName
+      ? `A Carreata de Natal Netgo está passando agora em ${liveCityName}! Acompanhe o Papai Noel ao vivo no mapa: https://natal.netgo.net.br`
+      : 'Confira o roteiro e acompanhe o Papai Noel da Carreata de Natal Netgo ao vivo no mapa: https://natal.netgo.net.br'
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`
 
   return (
     <section
@@ -66,6 +72,16 @@ export function Hero({
             >
               <MapPin className="h-4 w-4" aria-hidden="true" />
               Ver roteiro no mapa
+            </a>
+
+            <a
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-[#FF5E10] hover:bg-white/20"
+            >
+              <Share2 className="h-4 w-4 text-[#FFB38A]" aria-hidden="true" />
+              Avisar vizinhos no WhatsApp
             </a>
 
             {hasLiveSignal && liveCityName && (

@@ -8,7 +8,9 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const ROOT_DIR = path.resolve(__dirname, '..')
 const DIST_DIR = path.join(ROOT_DIR, 'dist')
-const STATE_FILE = path.join(__dirname, '.live-state.json')
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT_DIR, 'data')
+const STATE_FILE = process.env.STATE_FILE || path.join(DATA_DIR, 'live-state.json')
+const LEGACY_STATE_FILE = path.join(__dirname, '.live-state.json')
 
 const PORT = Number(process.env.PORT) || 3001
 const HOST =
@@ -61,10 +63,15 @@ let liveState = loadPersistedState()
 
 function loadPersistedState() {
   try {
-    if (!fs.existsSync(STATE_FILE)) {
+    const fileToRead = fs.existsSync(STATE_FILE)
+      ? STATE_FILE
+      : fs.existsSync(LEGACY_STATE_FILE)
+        ? LEGACY_STATE_FILE
+        : null
+    if (!fileToRead) {
       return defaultState()
     }
-    const raw = fs.readFileSync(STATE_FILE, 'utf8')
+    const raw = fs.readFileSync(fileToRead, 'utf8')
     const parsed = JSON.parse(raw)
     return {
       active: Boolean(parsed.active),
@@ -89,6 +96,7 @@ function loadPersistedState() {
 
 function persistState() {
   try {
+    fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true })
     fs.writeFileSync(STATE_FILE, JSON.stringify(liveState, null, 2), 'utf8')
   } catch {
     // Best-effort persistence
