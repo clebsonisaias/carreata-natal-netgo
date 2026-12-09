@@ -1,0 +1,15 @@
+{
+  "name": "Carreata Netgo — Motorista",
+  "short_name": "Carreata Netgo",
+  "start_url": "/motorista",
+  "display": "standalone",
+  "background_color": "#071226",
+  "theme_color": "#071226",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

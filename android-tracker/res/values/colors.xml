@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="netgo_blue">#04379E</color>
+    <color name="netgo_blue_deep">#031E5C</color>
+    <color name="netgo_orange">#FF5E10</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="surface_ice">#F4F7FC</color>
+    <color name="text_ink">#0B1B3B</color>
+    <color name="text_muted">#475569</color>
+    <color name="text_on_blue">#FFFFFF</color>
+    <color name="text_on_blue_muted">#DBE6FF</color>
+    <color name="text_error_on_blue">#FFB38A</color>
+    <color name="border_light">#CBD5E1</color>
+</resources>
