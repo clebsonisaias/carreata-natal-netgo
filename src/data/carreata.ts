@@ -166,7 +166,7 @@ export const SITE_CONFIG: SiteConfig = {
       shortDate: 'Amanhã, 10 dez',
       timeWindow: '19h00 às 21h15',
       summary:
-        'Trajeto oficial completo em Macaíba (34,0 km), saindo de Auta de Souza e passando por Ferreiro Torto, Tavares de Lira e Campo da Santa Cruz até a Região Arvoredo.',
+        'Trajeto oficial completo em Macaíba (34,0 km), saindo de Auta de Souza e passando por Manoel Dias, Ferreiro Torto, Alfredo Mesquita, Campo da Santa Cruz e Campo da Mangueira até a Região Arvoredo.',
       distanceLabel: '34,0 km',
       stops: [
         {
@@ -183,39 +183,72 @@ export const SITE_CONFIG: SiteConfig = {
         {
           id: 'macaiba-2',
           order: 2,
-          kind: 'Passagem',
-          name: 'Ferreiro Torto — Rua Luiz Carlos da Silva',
-          neighborhood: 'Ferreiro Torto',
-          time: '19h35',
-          coords: [-5.859337, -35.332913],
+          kind: 'Parada para fotos',
+          name: 'Parada — Rua João Santiago de Oliveira',
+          neighborhood: 'Auta de Souza',
+          time: '19h05',
+          coords: [-5.861337, -35.344874],
           description:
-            'Passagem pelo bairro Ferreiro Torto com música e luzes.',
+            'Parada especial no bairro Auta de Souza para encontro com o Papai Noel e fotos em família.',
         },
         {
           id: 'macaiba-3',
           order: 3,
-          kind: 'Passagem',
-          name: 'Tavares de Lira — Rua Pau Brasil',
-          neighborhood: 'Tavares de Lira',
-          time: '20h10',
-          coords: [-5.861382, -35.349927],
+          kind: 'Parada para fotos',
+          name: 'Parada — Manoel Dias',
+          neighborhood: 'Próx. à Assembleia de Deus · Cong. Manoel Dias',
+          time: '19h40',
+          coords: [-5.858461, -35.321385],
           description:
-            'Desfile iluminado pela região de Tavares de Lira.',
+            'Parada especial no bairro Manoel Dias com música, Papai Noel e fotos em família.',
         },
         {
           id: 'macaiba-4',
           order: 4,
           kind: 'Passagem',
-          name: 'Campo da Santa Cruz',
-          neighborhood: 'Campo da Santa Cruz',
-          time: '20h40',
-          coords: [-5.846758, -35.355058],
+          name: 'Ferreiro Torto — Rua Luiz Carlos da Silva',
+          neighborhood: 'Ferreiro Torto',
+          time: '19h55',
+          coords: [-5.859337, -35.332913],
           description:
-            'Passagem iluminada pelas vias principais do bairro.',
+            'Passagem pelo bairro Ferreiro Torto com música e luzes.',
         },
         {
           id: 'macaiba-5',
           order: 5,
+          kind: 'Parada para fotos',
+          name: 'Parada — Alfredo Mesquita',
+          neighborhood: 'Rua Potengi · Alfredo Mesquita',
+          time: '20h25',
+          coords: [-5.85761, -35.357601],
+          description:
+            'Parada especial na Rua Potengi (Alfredo Mesquita) para fotos com o Papai Noel.',
+        },
+        {
+          id: 'macaiba-6',
+          order: 6,
+          kind: 'Parada para fotos',
+          name: 'Parada — Campo da Santa Cruz',
+          neighborhood: 'Rua Vinte e Sete de Outubro · Campo da Santa Cruz',
+          time: '20h40',
+          coords: [-5.844313, -35.35368],
+          description:
+            'Parada especial no Campo da Santa Cruz com música, luzes e fotos em família.',
+        },
+        {
+          id: 'macaiba-7',
+          order: 7,
+          kind: 'Parada para fotos',
+          name: 'Parada — Campo da Mangueira',
+          neighborhood: 'Travessa Marcos Antônio · Campo da Mangueira',
+          time: '20h55',
+          coords: [-5.849534, -35.362002],
+          description:
+            'Parada especial no Campo da Mangueira para encontro com o Papai Noel e fotos.',
+        },
+        {
+          id: 'macaiba-8',
+          order: 8,
           kind: 'Parada para fotos',
           name: 'Chegada — Região Arvoredo',
           neighborhood: 'Acesso Oeste',
@@ -379,7 +412,7 @@ export const SITE_CONFIG: SiteConfig = {
       id: 'faq-2',
       question: 'Em quais locais dá para tirar foto com a carreata parada?',
       answer:
-        'As paradas principais acontecem na Av. Lima e Silva e na chegada da Rua Campina Grande (Natal), na saída em Auta de Souza e na chegada na Região Arvoredo (Macaíba) e na Praça Senador Dinarte Mariz (São Gonçalo do Amarante).',
+        'As paradas principais acontecem na Av. Lima e Silva e na chegada da Rua Campina Grande (Natal), em Auta de Souza, Manoel Dias, Alfredo Mesquita, Campo da Santa Cruz, Campo da Mangueira e Região Arvoredo (Macaíba) e na Praça Senador Dinarte Mariz (São Gonçalo do Amarante).',
     },
     {
       id: 'faq-3',
