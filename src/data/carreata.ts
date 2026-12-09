@@ -166,30 +166,30 @@ export const SITE_CONFIG: SiteConfig = {
       shortDate: 'Amanhã, 10 dez',
       timeWindow: '19h00 às 21h15',
       summary:
-        'Trajeto oficial completo em Macaíba (34,0 km), passando por Campo da Santa Cruz, Tavares de Lira, Ferreiro Torto e Auta de Souza.',
+        'Trajeto oficial completo em Macaíba (34,0 km), saindo de Auta de Souza e passando por Ferreiro Torto, Tavares de Lira e Campo da Santa Cruz até a Região Arvoredo.',
       distanceLabel: '34,0 km',
       stops: [
         {
           id: 'macaiba-1',
           order: 1,
           kind: 'Saída',
-          name: 'Saída — Região Arvoredo',
-          neighborhood: 'Acesso Oeste',
+          name: 'Saída — Auta de Souza',
+          neighborhood: 'Rua Antônio Lucas de Lima',
           time: '19h00',
-          coords: [-5.837896, -35.380493],
+          coords: [-5.860079, -35.343136],
           description:
-            'Início oficial do trajeto iluminado em direção a Macaíba.',
+            'Início oficial do trajeto iluminado no bairro Auta de Souza.',
         },
         {
           id: 'macaiba-2',
           order: 2,
           kind: 'Passagem',
-          name: 'Campo da Santa Cruz',
-          neighborhood: 'Campo da Santa Cruz',
+          name: 'Ferreiro Torto — Rua Luiz Carlos da Silva',
+          neighborhood: 'Ferreiro Torto',
           time: '19h35',
-          coords: [-5.846758, -35.355058],
+          coords: [-5.859337, -35.332913],
           description:
-            'Passagem iluminada pelas vias principais do bairro.',
+            'Passagem pelo bairro Ferreiro Torto com música e luzes.',
         },
         {
           id: 'macaiba-3',
@@ -206,21 +206,21 @@ export const SITE_CONFIG: SiteConfig = {
           id: 'macaiba-4',
           order: 4,
           kind: 'Passagem',
-          name: 'Ferreiro Torto — Rua Luiz Carlos da Silva',
-          neighborhood: 'Ferreiro Torto',
+          name: 'Campo da Santa Cruz',
+          neighborhood: 'Campo da Santa Cruz',
           time: '20h40',
-          coords: [-5.859337, -35.332913],
+          coords: [-5.846758, -35.355058],
           description:
-            'Passagem pelo bairro Ferreiro Torto com música e luzes.',
+            'Passagem iluminada pelas vias principais do bairro.',
         },
         {
           id: 'macaiba-5',
           order: 5,
           kind: 'Parada para fotos',
-          name: 'Chegada — Auta de Souza',
-          neighborhood: 'Rua Antônio Lucas de Lima',
+          name: 'Chegada — Região Arvoredo',
+          neighborhood: 'Acesso Oeste',
           time: '21h15',
-          coords: [-5.860079, -35.343136],
+          coords: [-5.837896, -35.380493],
           description:
             'Encerramento do trajeto em Macaíba com parada aberta para fotos.',
         },
@@ -379,7 +379,7 @@ export const SITE_CONFIG: SiteConfig = {
       id: 'faq-2',
       question: 'Em quais locais dá para tirar foto com a carreata parada?',
       answer:
-        'As paradas principais acontecem na Av. Lima e Silva e na chegada da Rua Campina Grande (Natal), na chegada em Auta de Souza (Macaíba) e na Praça Senador Dinarte Mariz (São Gonçalo do Amarante).',
+        'As paradas principais acontecem na Av. Lima e Silva e na chegada da Rua Campina Grande (Natal), na saída em Auta de Souza e na chegada na Região Arvoredo (Macaíba) e na Praça Senador Dinarte Mariz (São Gonçalo do Amarante).',
     },
     {
       id: 'faq-3',

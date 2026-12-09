@@ -97,7 +97,9 @@ function loadPersistedState() {
 function persistState() {
   try {
     fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true })
-    fs.writeFileSync(STATE_FILE, JSON.stringify(liveState, null, 2), 'utf8')
+    const tmpFile = `${STATE_FILE}.tmp`
+    fs.writeFileSync(tmpFile, JSON.stringify(liveState, null, 2), 'utf8')
+    fs.renameSync(tmpFile, STATE_FILE)
   } catch {
     // Best-effort persistence
   }
