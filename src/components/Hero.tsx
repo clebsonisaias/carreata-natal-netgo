@@ -1,138 +1,157 @@
-import { MapPin, Radio, Share2 } from 'lucide-react'
-import { type CityId, SITE_CONFIG } from '../data/carreata'
+import { MapPin, MessageCircle } from 'lucide-react'
+import { useState } from 'react'
+import {
+  type CityId,
+  type CityRoute,
+  getDefaultCityId,
+  SITE_CONFIG,
+} from '../data/carreata'
 import type { LiveLocationState } from '../types/live'
+import { StringLights } from './StringLights'
 
 interface HeroProps {
-  selectedCityId: CityId
   onSelectCityFromHero: (cityId: CityId) => void
   live?: LiveLocationState
-  onJumpToLiveCity?: () => void
 }
 
-export function Hero({
-  selectedCityId,
-  onSelectCityFromHero,
-  live,
-  onJumpToLiveCity,
-}: HeroProps) {
-  const hasLiveSignal =
-    Boolean(live?.active) && live?.lat !== null && live?.lng !== null
-  const liveCityName =
-    SITE_CONFIG.cities.find((c) => c.id === live?.cityId)?.shortName ?? ''
+const STATUS_LABEL: Record<CityRoute['scheduleStatus'], string> = {
+  today: 'Hoje à noite',
+  tomorrow: 'Amanhã à noite',
+  upcoming: 'Próxima noite',
+  past: 'Noite realizada',
+}
 
-  const shareText =
-    hasLiveSignal && liveCityName
-      ? `A Carreata de Natal Netgo está passando agora em ${liveCityName}! Acompanhe o Papai Noel ao vivo no mapa: https://natal.netgo.net.br`
-      : 'Confira o roteiro e acompanhe o Papai Noel da Carreata de Natal Netgo ao vivo no mapa: https://natal.netgo.net.br'
+// "2026-12-10" → "Qui, 10 de dezembro" (meio-dia UTC para não virar o dia)
+function formatEventDay(eventDate: string): string {
+  const text = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+    .format(new Date(`${eventDate}T12:00:00Z`))
+    .replace('.', '')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export function Hero({ onSelectCityFromHero, live }: HeroProps) {
+  // Mesma data do carregamento de SITE_CONFIG (status/rótulos), para não divergir após a meia-noite
+  const [defaultCityId] = useState(getDefaultCityId)
+  const isLive = Boolean(live?.active) && live?.lat !== null && live?.lng !== null
+  const featuredId = isLive && live ? live.cityId : defaultCityId
+  const city =
+    SITE_CONFIG.cities.find((c) => c.id === featuredId) ?? SITE_CONFIG.cities[0]
+  const firstStop = city.stops[0]
+  const photoStops = city.stops.filter((s) => s.kind === 'Parada para fotos').length
+  const heroPhoto = SITE_CONFIG.galleryPhotos[0]
+
+  const stats = [
+    { value: String(city.stops.length), label: 'pontos no trajeto' },
+    { value: String(photoStops), label: 'paradas para fotos' },
+    ...(city.distanceLabel ? [{ value: city.distanceLabel, label: 'de luzes' }] : []),
+  ]
+
+  const shareText = isLive
+    ? `A Carreata de Natal Netgo está passando agora em ${city.shortName}! Acompanhe o Papai Noel ao vivo no mapa: https://natal.netgo.net.br`
+    : city.scheduleStatus === 'past'
+      ? `Teve Carreata de Natal Netgo em ${city.shortName}! Veja as fotos e o roteiro: https://natal.netgo.net.br`
+      : `A Carreata de Natal Netgo passa em ${city.shortName} (${city.shortDate}, ${city.timeWindow}). Veja o roteiro: https://natal.netgo.net.br`
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`
 
   return (
-    <section
-      id="topo"
-      className="relative min-h-[620px] overflow-hidden bg-[#031E5C] pt-20 lg:min-h-[700px]"
-    >
-      {/* Full-bleed Netgo royal-blue nocturnal background with real caravan photo on the right */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#031E5C] via-[#04379E] to-[#031E5C]">
-        <img
-          src="/photos/carreata-papai-mamae-noel.jpg"
-          alt="Papai Noel e Mamãe Noel acenando na picape iluminada da Netgo"
-          className="absolute inset-y-0 right-0 h-full w-full object-cover object-[42%_26%] opacity-85 md:w-[58%] md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_0%,black_22%,black_100%)] lg:w-[52%]"
-        />
+    <section id="topo" className="relative scroll-mt-16 overflow-hidden border-b border-white/[0.08] bg-[#081A47] text-[#F4F1E8]">
+      <StringLights />
 
-        {/* Directional Netgo royal-blue scrims for seamless blending and crisp white typography */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#031E5C] from-35% via-[#031E5C]/70 via-52% to-transparent to-70%"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#031E5C]/90 via-transparent to-[#031E5C]/35"
-        />
-      </div>
-
-      <div className="relative mx-auto flex min-h-[540px] max-w-6xl flex-col justify-end px-4 pb-12 pt-16 sm:px-6 lg:min-h-[620px] lg:justify-center lg:py-20">
-        <div className="max-w-xl">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-            <span className="h-2 w-2 rounded-full bg-[#FF5E10]" />
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-stretch gap-10 px-4 pb-16 pt-8 sm:px-6 lg:gap-12 lg:pb-[72px] lg:pt-12">
+        <div className="flex min-w-0 flex-[1_1_520px] flex-col justify-center gap-6 lg:gap-7">
+          <span className="inline-flex items-center gap-2.5 self-start rounded-full bg-[#F7A21B]/[0.14] px-3.5 py-2 text-xs font-bold uppercase tracking-[0.04em] text-[#F7A21B] sm:text-[13px]">
+            <span className="h-2 w-2 rounded-full bg-[#F7A21B]" />
             Temporada Natalina Netgo {SITE_CONFIG.editionYear}
-          </p>
+          </span>
 
-          <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
+          <h1 className="text-[42px] font-semibold leading-[1.03] tracking-[-0.02em] text-balance text-white sm:text-6xl lg:text-[72px]">
             {SITE_CONFIG.heroHeadline}
           </h1>
 
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#E6EEFF] sm:text-lg">
+          <p className="max-w-[520px] text-base text-[#C9D2EE] sm:text-[19px] sm:leading-relaxed">
             {SITE_CONFIG.heroDescription}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#roteiro"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FF5E10] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(255,94,16,0.42)] transition-colors hover:bg-[#E54E05]"
-            >
-              <MapPin className="h-4 w-4" aria-hidden="true" />
-              Ver roteiro no mapa
-            </a>
+          {/* Cartão: a próxima carreata (ou a que está ao vivo) */}
+          <div className="flex max-w-[560px] flex-col gap-4 rounded-[20px] border border-[#2A4A8F] bg-[#12306F] p-[18px] sm:gap-[18px] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-[#66C11E] sm:text-[13px]">
+                <span className="ao-vivo h-2.5 w-2.5 rounded-full bg-[#66C11E]" />
+                {isLive ? 'Ao vivo agora' : STATUS_LABEL[city.scheduleStatus]}
+              </span>
+              <span className="text-[13px] text-[#B8C3E6] sm:text-sm">
+                {formatEventDay(city.eventDate)}
+              </span>
+            </div>
 
-            <a
-              href={whatsappShareUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-[#FF5E10] hover:bg-white/20"
-            >
-              <Share2 className="h-4 w-4 text-[#FFB38A]" aria-hidden="true" />
-              Avisar vizinhos no WhatsApp
-            </a>
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
+              <span className="font-display text-[34px] font-semibold leading-none text-white sm:text-[40px]">
+                {city.shortName}
+              </span>
+              <span className="text-[17px] font-bold text-[#F7A21B] sm:text-lg">
+                {city.timeWindow}
+              </span>
+            </div>
 
-            {hasLiveSignal && liveCityName && (
-              <button
-                type="button"
-                onClick={onJumpToLiveCity}
-                className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-[#FF5E10] hover:bg-[#FF5E10]/25"
+            <dl className={`grid gap-2 sm:gap-3 ${stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+              {stats.map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse rounded-xl bg-white/5 p-2.5 sm:px-3.5 sm:py-3">
+                  <dt className="text-xs leading-snug text-[#B8C3E6] sm:text-[13px]">{stat.label}</dt>
+                  <dd className="whitespace-nowrap text-lg font-extrabold text-white sm:text-[22px]">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a
+                href="#roteiro"
+                onClick={() => onSelectCityFromHero(city.id)}
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-[#F07A10] px-6 text-base font-extrabold text-[#081A47] transition-colors hover:bg-[#F7A21B] sm:flex-none"
               >
-                <Radio className="h-4 w-4 text-[#FF5E10]" aria-hidden="true" />
-                Carreata ao vivo agora em {liveCityName}
-              </button>
-            )}
-          </div>
-
-          <div className="mt-10 border-t border-white/15 pt-5">
-            <p className="mb-3 text-xs font-medium text-[#CBD8F6]">
-              Escolha sua noite e confira as paradas
-            </p>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {SITE_CONFIG.cities.map((city) => {
-                const isSelected = city.id === selectedCityId
-                return (
-                  <button
-                    key={city.id}
-                    type="button"
-                    onClick={() => onSelectCityFromHero(city.id)}
-                    className={`group flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
-                      isSelected
-                        ? 'border-[#FF5E10] bg-white text-[#04379E] shadow-md'
-                        : 'border-white/20 bg-[#031E5C]/70 text-white hover:border-[#FF5E10]/70 hover:bg-[#04379E]/90'
-                    }`}
-                  >
-                    <span
-                      className={`text-sm font-semibold ${
-                        isSelected ? 'text-[#04379E]' : 'text-white'
-                      }`}
-                    >
-                      {city.shortName}
-                    </span>
-                    <span
-                      className={`mt-0.5 text-xs font-semibold ${
-                        isSelected ? 'text-[#FF5E10]' : 'text-[#FFB38A]'
-                      }`}
-                    >
-                      {city.shortDate}
-                    </span>
-                  </button>
-                )
-              })}
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+                {isLive ? 'Ver o Noel no mapa' : 'Ver roteiro e paradas'}
+              </a>
+              <a
+                href={whatsappShareUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] border-[#3B4F8F] px-6 text-base font-bold text-white transition-colors hover:border-[#F7A21B] sm:flex-none"
+              >
+                <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                Avisar vizinhos
+              </a>
             </div>
           </div>
+        </div>
+
+        <div className="relative min-w-0 flex-[1_1_380px] self-center">
+          <img
+            src={heroPhoto.src}
+            alt={heroPhoto.alt}
+            style={{ objectPosition: heroPhoto.objectPosition }}
+            className="aspect-[4/5] w-full rounded-[22px] object-cover sm:aspect-auto sm:h-[clamp(420px,50vw,620px)] sm:rounded-[28px]"
+          />
+          {firstStop && (
+            <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl border border-white/[0.12] bg-[#081A47]/[0.88] p-3 sm:inset-x-5 sm:bottom-5 sm:gap-3.5 sm:px-4 sm:py-3.5">
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#66C11E] font-extrabold text-[#081A47] sm:h-10 sm:w-10">
+                1
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#F7A21B] sm:text-xs">
+                  Primeira parada · {firstStop.time}
+                </div>
+                <div className="text-sm font-semibold leading-snug text-white sm:text-[15px]">
+                  {firstStop.name}
+                  <span className="hidden text-[#B8C3E6] sm:inline">, {firstStop.neighborhood}</span>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

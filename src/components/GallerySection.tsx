@@ -42,58 +42,49 @@ export function GallerySection() {
   const activePhoto = selectedIndex !== null ? photos[selectedIndex] : null
 
   return (
-    <section
-      id="fotos"
-      className="border-t border-slate-200 bg-[#F4F7FC] py-16 sm:py-20"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#04379E] sm:text-4xl">
-            Registros reais da nossa carreata
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-[#475569]">
-            Papai Noel, Mamãe Noel e o carro iluminado da Netgo levando alegria pelos bairros. Compartilhe sua foto usando{' '}
-            <span className="font-semibold text-[#FF5E10]">
-              {SITE_CONFIG.hashtag}
+    <section id="fotos" className="scroll-mt-16 bg-[#081A47]">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-12 sm:px-6 sm:py-[88px]">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex max-w-[600px] flex-col gap-2 sm:gap-3">
+            <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#F7A21B] sm:text-[13px]">
+              Registros reais
             </span>
-            .
+            <h2 className="text-[32px] font-semibold leading-[1.06] text-white sm:text-5xl">
+              Noites que viram lembrança
+            </h2>
+          </div>
+          <p className="max-w-[380px] text-[#C9D2EE]">
+            Compartilhe a sua foto com{' '}
+            <strong className="text-white">{SITE_CONFIG.hashtag}</strong> e marque{' '}
+            <strong className="text-white">{SITE_CONFIG.contactInstagram}</strong>.
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
           {photos.map((photo, index) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setSelectedIndex(index)}
-              className="group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-slate-200 bg-[#031E5C] text-left shadow-[0_14px_34px_rgba(4,55,158,0.12)] transition-colors hover:border-[#FF5E10]"
-            >
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                loading="lazy"
-                style={{ objectPosition: photo.objectPosition }}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#031E5C]/95 via-[#031E5C]/20 to-transparent"
-              />
-
-              <span
-                aria-hidden="true"
-                className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/90 text-[#04379E] opacity-90 shadow-sm transition-opacity group-hover:opacity-100"
+            <figure key={photo.id} className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(index)}
+                aria-label={`Ampliar foto: ${photo.caption}`}
+                className="group relative aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#16357A]"
               >
-                <Expand className="h-3.5 w-3.5" />
-              </span>
-
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                <p className="text-sm font-medium leading-snug text-white">
-                  {photo.caption}
-                </p>
-              </div>
-            </button>
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  style={{ objectPosition: photo.objectPosition }}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#081A47]/80 text-white opacity-90 transition-opacity group-hover:opacity-100"
+                >
+                  <Expand className="h-4 w-4" />
+                </span>
+              </button>
+              <figcaption className="text-sm text-[#C9D2EE]">{photo.caption}</figcaption>
+            </figure>
           ))}
         </div>
       </div>

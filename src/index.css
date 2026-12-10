@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
 :root {
   --netgo-blue: #04379E;
   --netgo-blue-deep: #031E5C;
@@ -10,6 +14,19 @@
   --text-ink: #0B1B3B;
   --text-muted: #475569;
   --gold: #F5C451;
+
+  /* Redesign 2026 — cores tiradas do logo (azul NET, laranja GO, verde folha) */
+  --noite: #081A47;
+  --noite-card: #12306F;
+  --noite-borda: #2A4A8F;
+  --azul-net: #1D4FA8;
+  --laranja-go: #F07A10;
+  --ambar: #F7A21B;
+  --verde-folha: #66C11E;
+  --gelo: #F3F5F9;
+  --tinta: #0B2257;
+  --tinta-suave: #5A6585;
+  --terracota: #B5480A;
 }
 
 @layer base {
@@ -24,7 +41,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--netgo-orange);
+    outline: 2px solid var(--ambar);
     outline-offset: 2px;
   }
 }
@@ -110,12 +127,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
   font-size: 13px;
-  color: #FFFFFF;
-  background: var(--netgo-blue);
-  border: 2.5px solid #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(3, 30, 92, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
+  color: var(--noite);
+  font-weight: 800;
+  background: #C9D2EE;
+  border: 2.5px solid var(--noite);
+  box-shadow: 0 0 0 4px rgba(8, 26, 71, 0.55), 0 6px 16px rgba(0, 0, 0, 0.45);
   transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }
@@ -124,12 +141,19 @@
   transform: scale(1.08);
 }
 
+.carreata-pin--start {
+  background: var(--verde-folha);
+}
+
 .carreata-pin--photo {
-  border-color: var(--gold);
+  background: var(--laranja-go);
+}
+
+.carreata-pin--end {
+  background: var(--ambar);
 }
 
 .carreata-pin--active {
-  background: var(--netgo-orange);
   border-color: #FFFFFF;
   transform: scale(1.14);
   box-shadow: 0 0 0 5px rgba(255, 94, 16, 0.35), 0 0 22px rgba(255, 94, 16, 0.65);
@@ -207,6 +231,79 @@
   box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.28), 0 4px 12px rgba(3, 18, 56, 0.55);
 }
 
+/* Cordão de luzes: três grupos defasados, nunca apagam todos juntos (< 3 piscadas/s) */
+@keyframes netgo-pisca {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgba(255, 214, 140, 0.95));
+  }
+  50% {
+    opacity: 0.3;
+    filter: none;
+  }
+}
+
+.luz {
+  animation: netgo-pisca 2.4s ease-in-out infinite;
+}
+
+.luz:nth-of-type(3n + 2) {
+  animation-delay: 0.8s;
+}
+
+.luz:nth-of-type(3n) {
+  animation-delay: 1.6s;
+}
+
+/* Ponto verde "Hoje à noite" */
+@keyframes netgo-pulso {
+  0% {
+    box-shadow: 0 0 0 0 rgba(102, 193, 30, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(102, 193, 30, 0);
+  }
+}
+
+.ao-vivo {
+  animation: netgo-pulso 1.6s ease-out infinite;
+}
+
+/* Tracejado andando no sentido do trajeto (polyline do Leaflet) */
+@keyframes netgo-rota {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.rota {
+  animation: netgo-rota 1.2s linear infinite;
+}
+
+/* Dúvidas: <details> nativo com abertura animada onde houver suporte */
+.faq-item::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  interpolate-size: allow-keywords;
+}
+
+.faq-item[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item::details-content {
+    transition:
+      block-size 0.25s ease,
+      content-visibility 0.25s allow-discrete;
+  }
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
 @keyframes music-bar {
   0%,
   100% {
@@ -239,6 +336,9 @@
 
   .carreata-pin--active,
   .carreata-truck-ring,
+  .luz,
+  .ao-vivo,
+  .rota,
   .music-bar-1,
   .music-bar-2,
   .music-bar-3 {

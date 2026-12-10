@@ -49,6 +49,7 @@ export interface AttractionItem {
 
 export interface FamilyTip {
   id: string
+  highlight: string
   title: string
   detail: string
 }
@@ -512,21 +513,25 @@ export const SITE_CONFIG: SiteConfig = {
   familyTips: [
     {
       id: 'tip-1',
+      highlight: '15 min',
       title: 'Chegue 15 minutos antes',
       detail: 'Os horários no mapa são estimados. Estar no ponto com antecedência garante um bom lugar.',
     },
     {
       id: 'tip-2',
+      highlight: 'Calçada',
       title: 'Acompanhe sempre da calçada',
       detail: 'Mantenha crianças e pets afastados da pista durante a passagem dos veículos iluminados.',
     },
     {
       id: 'tip-3',
+      highlight: 'Chuva',
       title: 'Atenção ao clima e ao trânsito',
       detail: 'Em caso de chuva forte ou bloqueio viário, o horário ou trecho pode ser ajustado pela equipe.',
     },
     {
       id: 'tip-4',
+      highlight: '#',
       title: 'Compartilhe seu registro',
       detail: 'Publique fotos e vídeos marcando @netgobr e a hashtag #CarreataDeNatalNetgo.',
     },

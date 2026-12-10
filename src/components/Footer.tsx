@@ -1,74 +1,39 @@
 import { SITE_CONFIG } from '../data/carreata'
-import { NetgoMark } from './Navbar'
 
 export function Footer() {
   return (
-    <footer className="bg-[#031E5C] pb-20 pt-12 text-white">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
-          <div className="max-w-sm">
-            <NetgoMark variant="footer" />
-            <p className="mt-4 text-sm leading-relaxed text-[#DBE6FF]">
-              {SITE_CONFIG.campaignTitle} {SITE_CONFIG.editionYear} — levando luz, música e a melhor internet da sua vida pelas avenidas da Grande Natal.
-            </p>
-            <p className="mt-3 text-sm font-semibold text-[#FF5E10]">
-              {SITE_CONFIG.hashtag}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div>
-              <h4 className="text-sm font-semibold text-white">
-                Agenda das noites
-              </h4>
-              <ul className="mt-2.5 space-y-1.5 text-sm text-[#DBE6FF]">
-                {SITE_CONFIG.cities.map((city) => (
-                  <li key={city.id}>
-                    <span className="font-semibold text-white">{city.shortName}:</span>{' '}
-                    {city.shortDate}, {city.timeWindow}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-sm font-semibold text-white">
-                Canais Netgo
-              </h4>
-              <ul className="mt-2.5 space-y-1.5 text-sm text-[#DBE6FF]">
-                <li>
-                  Instagram:{' '}
-                  <a
-                    href="https://instagram.com/netgobr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-white/30 underline-offset-2 transition hover:text-white"
-                  >
-                    {SITE_CONFIG.contactInstagram}
-                  </a>
-                </li>
-                <li>
-                  WhatsApp / Atendimento:{' '}
-                  <a
-                    href="https://wa.me/558431902360"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-white/30 underline-offset-2 transition hover:text-white"
-                  >
-                    {SITE_CONFIG.contactPhone}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+    <footer className="border-t border-white/[0.08] bg-[#081A47] pb-24 text-[#B8C3E6]">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-6 px-4 pt-12 sm:px-6">
+        <div className="flex flex-col gap-3">
+          <img src="/logo-netgo.png" alt="Netgo" className="h-8 w-auto self-start" />
+          <span className="text-sm">
+            {SITE_CONFIG.brandName} Telecom · Natal, Macaíba e São Gonçalo do Amarante
+          </span>
+          <span className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <a
+              href="https://instagram.com/netgobr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#DCE3F7] underline decoration-white/30 underline-offset-2 hover:text-white"
+            >
+              {SITE_CONFIG.contactInstagram}
+            </a>
+            <a
+              href="https://wa.me/558431902360"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#DCE3F7] underline decoration-white/30 underline-offset-2 hover:text-white"
+            >
+              WhatsApp {SITE_CONFIG.contactPhone}
+            </a>
+          </span>
         </div>
-
-        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-white/15 pt-6 text-xs text-[#CBD8F6] sm:flex-row sm:items-center">
-          <p>
-            {SITE_CONFIG.brandName} Telecom — {SITE_CONFIG.campaignTitle}
-          </p>
-          <p>Natal, Macaíba e São Gonçalo do Amarante · RN</p>
-        </div>
+        <a
+          href="https://netgo.net.br"
+          className="inline-flex min-h-12 items-center rounded-full bg-[#F7A21B] px-6 font-extrabold text-[#081A47] transition-colors hover:bg-[#F07A10]"
+        >
+          Conheça a fibra Netgo
+        </a>
       </div>
     </footer>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AmbientMusicPlayer } from './components/AmbientMusicPlayer'
 import { AttractionsSection } from './components/AttractionsSection'
-import { FaqSection } from './components/FaqSection'
+import { FamilyGuideSection, FaqSection } from './components/FaqSection'
 import { Footer } from './components/Footer'
 import { GallerySection } from './components/GallerySection'
 import { Hero } from './components/Hero'
@@ -43,25 +43,11 @@ function PublicLandingPage() {
     section?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const handleJumpToLiveCity = () => {
-    hasUserPickedCityRef.current = true
-    if (live.active) {
-      setSelectedCityId(live.cityId)
-    }
-    const section = document.getElementById('roteiro')
-    section?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
-    <div className="min-h-screen bg-white text-[#0B1B3B]">
+    <div className="min-h-screen bg-[#081A47] text-[#0B2257]">
       <Navbar />
       <main>
-        <Hero
-          selectedCityId={selectedCityId}
-          onSelectCityFromHero={handleSelectCityFromHero}
-          live={live}
-          onJumpToLiveCity={handleJumpToLiveCity}
-        />
+        <Hero onSelectCityFromHero={handleSelectCityFromHero} live={live} />
         <RouteMapSection
           selectedCityId={selectedCityId}
           onSelectCity={handleSelectCity}
@@ -74,6 +60,7 @@ function PublicLandingPage() {
         />
         <GallerySection />
         <AttractionsSection />
+        <FamilyGuideSection />
         <FaqSection />
       </main>
       <Footer />
