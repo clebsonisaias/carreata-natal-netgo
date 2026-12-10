@@ -300,8 +300,8 @@ export const SITE_CONFIG: SiteConfig = {
       ...formatCitySchedule(CITY_SCHEDULES.macaiba),
       timeWindow: '17h40 às 19h55',
       summary:
-        'Trajeto oficial completo em Macaíba (32,7 km), saindo de Auta de Souza e passando por Manoel Dias, Ferreiro Torto, Alfredo Mesquita, São José e Campo da Santa Cruz até a Região Arvoredo.',
-      distanceLabel: '32,7 km',
+        'Trajeto oficial completo em Macaíba (33,1 km), saindo de Auta de Souza e passando por Manoel Dias, Ferreiro Torto, Alfredo Mesquita, São José e Campo da Santa Cruz até a Região Arvoredo.',
+      distanceLabel: '33,1 km',
       stops: [
         {
           id: 'macaiba-1',
@@ -310,7 +310,7 @@ export const SITE_CONFIG: SiteConfig = {
           name: 'Saída — Auta de Souza',
           neighborhood: 'Rua Antônio Lucas de Lima',
           time: '17h40',
-          coords: [-5.860058, -35.34312],
+          coords: [-5.86048, -35.343104],
           description:
             'Início oficial do trajeto iluminado no bairro Auta de Souza.',
         },
