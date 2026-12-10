@@ -181,6 +181,8 @@ export function RouteMapSection({
   const [followSanta, setFollowSanta] = useState(false)
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
+  // Maior avanço já visto por cidade: o progresso ao vivo não volta atrás
+  const progressFloorRef = useRef<Partial<Record<CityId, number>>>({})
   const mapRef = useRef<L.Map | null>(null)
   const routeLayerRef = useRef<L.LayerGroup | null>(null)
   const santaMarkerRef = useRef<L.Marker | null>(null)
@@ -234,8 +236,16 @@ export function RouteMapSection({
       [live.lat, live.lng],
       activeCity.routePath,
       activeCity.stops,
+      // oxlint-disable-next-line react/refs -- piso só como dica; o efeito abaixo atualiza a cada leitura do GPS
+      progressFloorRef.current[activeCity.id] ?? 0,
     )
-  }, [isSantaInSelectedCity, live.lat, live.lng, activeCity.routePath, activeCity.stops])
+  }, [isSantaInSelectedCity, live.lat, live.lng, activeCity.id, activeCity.routePath, activeCity.stops])
+
+  useEffect(() => {
+    // Carreata parou ou encerrou: a próxima volta na cidade começa do zero
+    if (!isSantaInSelectedCity) delete progressFloorRef.current[activeCity.id]
+    else if (routeProgress?.isOnRoute) progressFloorRef.current[activeCity.id] = routeProgress.alongMeters
+  }, [routeProgress, isSantaInSelectedCity, activeCity.id])
 
   const whatsappShareUrl = useMemo(() => {
     const text = isSantaInSelectedCity
