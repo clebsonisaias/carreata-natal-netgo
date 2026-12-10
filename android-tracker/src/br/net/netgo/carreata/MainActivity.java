@@ -206,6 +206,15 @@ public class MainActivity extends Activity implements TrackerState.Listener {
 
         btnBattery.setOnClickListener(v -> openBatteryOptimizationSettings());
 
+        // PIN e servidor valem assim que digitados: o envio do GPS lê o que está salvo
+        android.text.TextWatcher autosave = new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void afterTextChanged(android.text.Editable e) { saveServerAndPin(); }
+        };
+        etServerUrl.addTextChangedListener(autosave);
+        etPin.addTextChangedListener(autosave);
+
         findViewById(R.id.btn_mural_add).setOnClickListener(v -> {
             saveServerAndPin();
             String link = etMuralUrl.getText().toString().trim();

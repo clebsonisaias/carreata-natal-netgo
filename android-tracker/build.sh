@@ -23,8 +23,8 @@ mkdir -p build/gen build/classes build/dex
   --java build/gen \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 2 \
-  --version-name 1.1 \
+  --version-code 3 \
+  --version-name 1.2 \
   build/res.zip
 
 JAVA_FILES=()
