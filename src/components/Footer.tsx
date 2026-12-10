@@ -3,7 +3,7 @@ import { NetgoMark } from './Navbar'
 
 export function Footer() {
   return (
-    <footer className="bg-[#031E5C] py-12 text-white">
+    <footer className="bg-[#031E5C] pb-20 pt-12 text-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
           <div className="max-w-sm">
@@ -47,12 +47,7 @@ export function Footer() {
           <p>
             {SITE_CONFIG.brandName} Telecom — {SITE_CONFIG.campaignTitle}
           </p>
-          <p>
-            Datas, paradas e rotas centralizadas em{' '}
-            <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">
-              src/data/carreata.ts
-            </code>
-          </p>
+          <p>Natal, Macaíba e São Gonçalo do Amarante · RN</p>
         </div>
       </div>
     </footer>
