@@ -156,10 +156,13 @@ const RN_LANDMARKS = [
   { label: 'Macaíba · Ferreiro Torto', cityId: 'macaiba', lat: -5.859337, lng: -35.332913 },
   { label: 'Macaíba · Manoel Dias', cityId: 'macaiba', lat: -5.858461, lng: -35.321385 },
   { label: 'Macaíba · Auta de Souza', cityId: 'macaiba', lat: -5.860079, lng: -35.343136 },
-  { label: 'São Gonçalo · Jardim Lola', cityId: 'sao-goncalo', lat: -5.7768, lng: -35.2566 },
-  { label: 'São Gonçalo · Conjunto Amarante', cityId: 'sao-goncalo', lat: -5.7778, lng: -35.2692 },
-  { label: 'São Gonçalo · Golandim', cityId: 'sao-goncalo', lat: -5.7745, lng: -35.2835 },
-  { label: 'São Gonçalo · Praça Dinarte Mariz', cityId: 'sao-goncalo', lat: -5.7935, lng: -35.3288 },
+  { label: 'São Gonçalo · Capela São José', cityId: 'sao-goncalo', lat: -5.835129, lng: -35.338272 },
+  { label: 'São Gonçalo · Pajuçara', cityId: 'sao-goncalo', lat: -5.834157, lng: -35.327541 },
+  { label: 'São Gonçalo · Uruaçu', cityId: 'sao-goncalo', lat: -5.818482, lng: -35.328013 },
+  { label: 'São Gonçalo · Centro', cityId: 'sao-goncalo', lat: -5.788184, lng: -35.3274 },
+  { label: 'São Gonçalo · Santo Antônio do Potengi', cityId: 'sao-goncalo', lat: -5.782053, lng: -35.298674 },
+  { label: 'São Gonçalo · Regomoleiro', cityId: 'sao-goncalo', lat: -5.785765, lng: -35.286682 },
+  { label: 'São Gonçalo · Parque dos Ipês', cityId: 'sao-goncalo', lat: -5.784413, lng: -35.28609 },
 ]
 
 /** @type {Map<string, { lat: number, lng: number, updatedAt: number }>} */
