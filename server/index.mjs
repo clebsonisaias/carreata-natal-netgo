@@ -108,6 +108,37 @@ function persistState() {
   }
 }
 
+// Mural do site: posts do Instagram escolhidos pela equipe no app do GPS
+const MURAL_FILE = path.join(DATA_DIR, 'mural.json')
+const MAX_MURAL_POSTS = 60
+const INSTAGRAM_POST_RE = /^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]{5,40})/i
+
+function loadMural() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(MURAL_FILE, 'utf8'))
+    return Array.isArray(parsed.posts)
+      ? parsed.posts.filter((p) => typeof p?.url === 'string' && INSTAGRAM_POST_RE.test(p.url))
+      : []
+  } catch {
+    return []
+  }
+}
+
+let muralPosts = loadMural()
+
+function persistMural() {
+  fs.mkdirSync(DATA_DIR, { recursive: true })
+  const tmpFile = `${MURAL_FILE}.tmp`
+  fs.writeFileSync(tmpFile, JSON.stringify({ posts: muralPosts }, null, 2), 'utf8')
+  fs.renameSync(tmpFile, MURAL_FILE)
+}
+
+// Link colado do Instagram (com @ no caminho, ?igsh=..., reel) → forma canônica, ou null
+function normalizeInstagramUrl(value) {
+  const match = typeof value === 'string' ? value.trim().match(INSTAGRAM_POST_RE) : null
+  return match ? `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/` : null
+}
+
 const WAITING_TTL_MS = 30 * 60 * 1000
 const MAX_WAITING_VIEWERS = 5000
 
@@ -586,6 +617,53 @@ const server = http.createServer(async (req, res) => {
       return
     }
     sendJson(res, 200, buildAudienceSummary())
+    return
+  }
+
+  if (req.method === 'GET' && pathname === '/api/mural') {
+    sendJson(res, 200, { posts: muralPosts })
+    return
+  }
+
+  if (
+    req.method === 'POST' &&
+    (pathname === '/api/driver/mural' || pathname === '/api/driver/mural/remove')
+  ) {
+    const pin = extractPin(req, url)
+    if (!isValidPin(pin)) {
+      sendJson(res, 401, { error: 'PIN inválido' })
+      return
+    }
+    let body
+    try {
+      body = await parseRequestBody(req)
+    } catch {
+      sendJson(res, 400, { error: 'Corpo inválido' })
+      return
+    }
+    const postUrl = normalizeInstagramUrl(body?.url)
+    if (!postUrl) {
+      sendJson(res, 400, { error: 'Link de post do Instagram inválido' })
+      return
+    }
+    const without = muralPosts.filter((p) => p.url !== postUrl)
+    if (pathname === '/api/driver/mural') {
+      if (without.length >= MAX_MURAL_POSTS) {
+        sendJson(res, 409, { error: `O mural já tem ${MAX_MURAL_POSTS} posts. Remova algum antes.` })
+        return
+      }
+      // Mais novo primeiro
+      muralPosts = [{ url: postUrl, addedAt: Date.now() }, ...without]
+    } else {
+      muralPosts = without
+    }
+    try {
+      persistMural()
+    } catch {
+      sendJson(res, 500, { error: 'Não foi possível salvar o mural' })
+      return
+    }
+    sendJson(res, 200, { posts: muralPosts })
     return
   }
 

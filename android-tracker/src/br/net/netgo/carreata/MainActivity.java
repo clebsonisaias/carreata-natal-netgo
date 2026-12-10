@@ -2,6 +2,7 @@ package br.net.netgo.carreata;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -12,9 +13,11 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,6 +25,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -33,6 +38,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends Activity implements TrackerState.Listener {
     private static final int REQ_PERMISSIONS = 2001;
@@ -64,6 +71,12 @@ public class MainActivity extends Activity implements TrackerState.Listener {
     private EditText etNote;
     private EditText etServerUrl;
     private EditText etPin;
+    private EditText etMuralUrl;
+    private TextView tvMuralStatus;
+    private LinearLayout listMural;
+
+    private static final Pattern INSTAGRAM_LINK = Pattern.compile("https?://(?:www\\.)?instagram\\.com/\\S+");
+    private final ExecutorService muralExecutor = Executors.newSingleThreadExecutor();
 
     private final ExecutorService testExecutor = Executors.newSingleThreadExecutor();
     private ScheduledExecutorService audienceScheduler;
@@ -78,6 +91,14 @@ public class MainActivity extends Activity implements TrackerState.Listener {
         bindViews();
         loadSavedFields();
         wireEvents();
+        handleShareIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShareIntent(intent);
     }
 
     private void applySystemBarInsets() {
@@ -125,6 +146,9 @@ public class MainActivity extends Activity implements TrackerState.Listener {
         etNote = findViewById(R.id.et_note);
         etServerUrl = findViewById(R.id.et_server_url);
         etPin = findViewById(R.id.et_pin);
+        etMuralUrl = findViewById(R.id.et_mural_url);
+        tvMuralStatus = findViewById(R.id.tv_mural_status);
+        listMural = findViewById(R.id.list_mural);
     }
 
     private void loadSavedFields() {
@@ -181,6 +205,180 @@ public class MainActivity extends Activity implements TrackerState.Listener {
         });
 
         btnBattery.setOnClickListener(v -> openBatteryOptimizationSettings());
+
+        findViewById(R.id.btn_mural_add).setOnClickListener(v -> {
+            saveServerAndPin();
+            String link = etMuralUrl.getText().toString().trim();
+            if (link.isEmpty()) {
+                Toast.makeText(this, "Cole o link do post do Instagram.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            sendMuralChange("/api/driver/mural", link, "Post adicionado ao mural do site.");
+        });
+    }
+
+    // ---- Mural do site ----
+
+    // Post compartilhado do Instagram (Compartilhar → este app): confirma e adiciona
+    private void handleShareIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        Matcher m = INSTAGRAM_LINK.matcher(text == null ? "" : text);
+        if (!m.find()) {
+            Toast.makeText(this, "Não achei link de post do Instagram no que foi compartilhado.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String link = m.group();
+        etMuralUrl.setText(link);
+        new AlertDialog.Builder(this)
+                .setTitle("Adicionar ao mural do site?")
+                .setMessage(link)
+                .setPositiveButton("Adicionar", (d, w) -> {
+                    saveServerAndPin();
+                    sendMuralChange("/api/driver/mural", link, "Post adicionado ao mural do site.");
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void loadMural() {
+        final String serverUrl = TrackerState.getServerUrl(this);
+        muralExecutor.execute(() -> {
+            try {
+                JSONObject json = muralRequest(serverUrl + "/api/mural", null, null);
+                showMural(json.optJSONArray("posts"), null);
+            } catch (Exception ex) {
+                showMural(null, "Não foi possível carregar o mural: " + ex.getMessage());
+            }
+        });
+    }
+
+    private void sendMuralChange(String path, String link, String okMessage) {
+        final String serverUrl = TrackerState.getServerUrl(this);
+        final String pin = TrackerState.getPin(this);
+        tvMuralStatus.setText("Enviando…");
+        muralExecutor.execute(() -> {
+            try {
+                JSONObject body = new JSONObject().put("url", link);
+                JSONObject json = muralRequest(serverUrl + path, pin, body.toString());
+                showMural(json.optJSONArray("posts"), null);
+                runOnUiThread(() -> {
+                    if (isDestroyed()) return;
+                    if (link.equals(etMuralUrl.getText().toString().trim())) etMuralUrl.setText("");
+                    Toast.makeText(this, okMessage, Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception ex) {
+                showMural(null, ex.getMessage());
+            }
+        });
+    }
+
+    // GET sem corpo, ou POST JSON com PIN; erro do servidor vira a mensagem da exceção
+    private JSONObject muralRequest(String endpoint, String pin, String jsonBody) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(endpoint).openConnection();
+        try {
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            if (jsonBody != null) {
+                conn.setRequestMethod("POST");
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                conn.setRequestProperty("x-driver-pin", pin);
+                try (OutputStream out = conn.getOutputStream()) {
+                    out.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+            int code = conn.getResponseCode();
+            InputStream stream = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            StringBuilder sb = new StringBuilder();
+            if (stream != null) {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) sb.append(line);
+                }
+            }
+            JSONObject json = sb.length() > 0 ? new JSONObject(sb.toString()) : new JSONObject();
+            if (code == 401) throw new Exception("PIN incorreto (veja Configurações avançadas).");
+            if (code >= 400) throw new Exception(json.optString("error", "Servidor respondeu HTTP " + code + "."));
+            return json;
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private void showMural(JSONArray posts, String error) {
+        runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            if (error != null) {
+                tvMuralStatus.setText(error);
+                tvMuralStatus.setTextColor(getColor(R.color.netgo_orange));
+                return;
+            }
+            int count = posts == null ? 0 : posts.length();
+            tvMuralStatus.setTextColor(getColor(R.color.text_muted));
+            tvMuralStatus.setText(count == 0
+                    ? "Nenhum post no mural ainda. O mural só aparece no site quando tiver pelo menos um."
+                    : count + (count == 1 ? " post aparecendo no site:" : " posts aparecendo no site:"));
+            listMural.removeAllViews();
+            for (int i = 0; i < count; i++) {
+                JSONObject post = posts.optJSONObject(i);
+                String link = post == null ? "" : post.optString("url", "");
+                if (!link.isEmpty()) listMural.addView(buildMuralRow(link));
+            }
+        });
+    }
+
+    private View buildMuralRow(String link) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowParams.topMargin = dp(8);
+        row.setLayoutParams(rowParams);
+
+        TextView label = new TextView(this);
+        label.setText(link.replace("https://www.instagram.com/", "").replaceAll("/$", ""));
+        label.setTextColor(getColor(R.color.text_ink));
+        label.setTextSize(13);
+        row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        Button open = muralRowButton("Abrir", R.color.netgo_blue);
+        open.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link))));
+        row.addView(open);
+
+        Button remove = muralRowButton("Remover", R.color.netgo_orange);
+        remove.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Tirar este post do mural?")
+                .setMessage(link)
+                .setPositiveButton("Remover", (d, w) -> {
+                    saveServerAndPin();
+                    sendMuralChange("/api/driver/mural/remove", link, "Post removido do mural.");
+                })
+                .setNegativeButton("Cancelar", null)
+                .show());
+        row.addView(remove);
+        return row;
+    }
+
+    private Button muralRowButton(String text, int colorRes) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextSize(12);
+        b.setTextColor(getColor(colorRes));
+        b.setBackgroundResource(R.drawable.bg_btn_secondary);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(dp(12), 0, dp(12), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+        lp.leftMargin = dp(6);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void selectCity(String cityId) {
@@ -373,6 +571,7 @@ public class MainActivity extends Activity implements TrackerState.Listener {
         TrackerState.setListener(this);
         audienceScheduler = Executors.newSingleThreadScheduledExecutor();
         audienceScheduler.scheduleWithFixedDelay(this::fetchAudienceSummary, 0, 10, TimeUnit.SECONDS);
+        loadMural();
     }
 
     @Override
@@ -389,6 +588,7 @@ public class MainActivity extends Activity implements TrackerState.Listener {
     @Override
     protected void onDestroy() {
         testExecutor.shutdownNow();
+        muralExecutor.shutdownNow();
         super.onDestroy();
     }
 

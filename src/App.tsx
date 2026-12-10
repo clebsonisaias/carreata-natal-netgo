@@ -4,6 +4,7 @@ import { AttractionsSection } from './components/AttractionsSection'
 import { FamilyGuideSection, FaqSection } from './components/FaqSection'
 import { Footer } from './components/Footer'
 import { GallerySection } from './components/GallerySection'
+import { InstagramMuralSection } from './components/InstagramMuralSection'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { RouteMapSection } from './components/RouteMapSection'
@@ -59,6 +60,7 @@ function PublicLandingPage() {
           onRequestViewerLocation={requestViewerLocation}
         />
         <GallerySection />
+        <InstagramMuralSection />
         <AttractionsSection />
         <FamilyGuideSection />
         <FaqSection />
