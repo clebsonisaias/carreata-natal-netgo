@@ -119,6 +119,7 @@ const RN_LANDMARKS = [
   { label: 'Macaíba · Região Arvoredo', cityId: 'macaiba', lat: -5.837896, lng: -35.380493 },
   { label: 'Macaíba · Campo da Mangueira', cityId: 'macaiba', lat: -5.849534, lng: -35.362002 },
   { label: 'Macaíba · Campo da Santa Cruz', cityId: 'macaiba', lat: -5.844313, lng: -35.35368 },
+  { label: 'Macaíba · São José', cityId: 'macaiba', lat: -5.844075, lng: -35.343922 },
   { label: 'Macaíba · Alfredo Mesquita', cityId: 'macaiba', lat: -5.85761, lng: -35.357601 },
   { label: 'Macaíba · Tavares de Lira', cityId: 'macaiba', lat: -5.861382, lng: -35.349927 },
   { label: 'Macaíba · Ferreiro Torto', cityId: 'macaiba', lat: -5.859337, lng: -35.332913 },
