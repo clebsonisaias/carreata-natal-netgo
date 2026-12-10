@@ -36,7 +36,17 @@ export function Footer() {
                 Canais Netgo
               </h4>
               <ul className="mt-2.5 space-y-1.5 text-sm text-[#DBE6FF]">
-                <li>Instagram: {SITE_CONFIG.contactInstagram}</li>
+                <li>
+                  Instagram:{' '}
+                  <a
+                    href="https://instagram.com/netgobr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-white/30 underline-offset-2 transition hover:text-white"
+                  >
+                    {SITE_CONFIG.contactInstagram}
+                  </a>
+                </li>
                 <li>WhatsApp / Atendimento: {SITE_CONFIG.contactPhone}</li>
               </ul>
             </div>

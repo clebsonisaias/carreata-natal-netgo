@@ -95,6 +95,7 @@ interface CityScheduleSpec {
   weekdayShort: string
   dayMonthShort: string
   fullDateText: string
+  completed?: boolean
 }
 
 const CITY_SCHEDULES: Record<CityId, CityScheduleSpec> = {
@@ -104,6 +105,7 @@ const CITY_SCHEDULES: Record<CityId, CityScheduleSpec> = {
     weekdayShort: 'Quarta',
     dayMonthShort: '09 dez',
     fullDateText: '9 de dezembro de 2026',
+    completed: true,
   },
   macaiba: {
     id: 'macaiba',
@@ -149,6 +151,15 @@ export function formatCitySchedule(
   shortDate: string
   dateLabel: string
 } {
+  if (spec.completed) {
+    return {
+      eventDate: spec.eventDate,
+      scheduleStatus: 'past',
+      shortDate: `Realizada · ${spec.dayMonthShort}`,
+      dateLabel: `Realizada em ${spec.fullDateText}`,
+    }
+  }
+
   const diffDays = Math.round(
     (Date.parse(`${spec.eventDate}T12:00:00Z`) -
       Date.parse(`${todayIso}T12:00:00Z`)) /
@@ -194,12 +205,14 @@ export function getDefaultCityId(
   todayIso: string = getBrazilDateIso(),
 ): CityId {
   for (const id of ORDERED_CITY_IDS) {
-    if (CITY_SCHEDULES[id].eventDate === todayIso) {
+    const city = CITY_SCHEDULES[id]
+    if (!city.completed && city.eventDate === todayIso) {
       return id
     }
   }
   for (const id of ORDERED_CITY_IDS) {
-    if (CITY_SCHEDULES[id].eventDate > todayIso) {
+    const city = CITY_SCHEDULES[id]
+    if (!city.completed && city.eventDate > todayIso) {
       return id
     }
   }
@@ -217,7 +230,7 @@ export const SITE_CONFIG: SiteConfig = {
   routeDisclaimer:
     'Os horários são estimados e o trajeto pode sofrer ajustes em função do trânsito ou do clima.',
   contactPhone: '(84) 3015-1515',
-  contactInstagram: '@netgotelecom',
+  contactInstagram: '@netgobr',
 
   cities: [
     {
@@ -515,7 +528,7 @@ export const SITE_CONFIG: SiteConfig = {
     {
       id: 'tip-4',
       title: 'Compartilhe seu registro',
-      detail: 'Publique fotos e vídeos marcando @netgotelecom e a hashtag #CarreataDeNatalNetgo.',
+      detail: 'Publique fotos e vídeos marcando @netgobr e a hashtag #CarreataDeNatalNetgo.',
     },
   ],
 

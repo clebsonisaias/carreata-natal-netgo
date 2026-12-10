@@ -10,13 +10,11 @@ export function NetgoMark({ variant = 'default' }: NetgoMarkProps) {
   if (variant === 'footer') {
     return (
       <span className="inline-flex items-center gap-3">
-        <span className="inline-flex items-center rounded-xl bg-white px-3 py-1.5 shadow-sm">
-          <img
-            src="/logo-netgo.png"
-            alt="Netgo"
-            className="h-7 w-auto sm:h-8"
-          />
-        </span>
+        <img
+          src="/logo-netgo.png"
+          alt="Netgo"
+          className="h-8 w-auto sm:h-9"
+        />
         <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white">
           Natal {SITE_CONFIG.editionYear}
         </span>
