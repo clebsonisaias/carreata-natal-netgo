@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AmbientMusicPlayer } from './components/AmbientMusicPlayer'
 import { AttractionsSection } from './components/AttractionsSection'
 import { FaqSection } from './components/FaqSection'
@@ -7,12 +7,15 @@ import { GallerySection } from './components/GallerySection'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { RouteMapSection } from './components/RouteMapSection'
-import type { CityId } from './data/carreata'
+import { type CityId, getDefaultCityId } from './data/carreata'
 import { useLiveLocation } from './hooks/useLiveLocation'
 import { DriverPage } from './pages/DriverPage'
 
 function PublicLandingPage() {
-  const [selectedCityId, setSelectedCityId] = useState<CityId>('natal')
+  const [selectedCityId, setSelectedCityId] = useState<CityId>(() =>
+    getDefaultCityId(),
+  )
+  const hasUserPickedCityRef = useRef(false)
   const {
     live,
     secondsSinceUpdate,
@@ -22,13 +25,26 @@ function PublicLandingPage() {
     requestViewerLocation,
   } = useLiveLocation({ trackAudience: true })
 
+  useEffect(() => {
+    if (live.active && !hasUserPickedCityRef.current) {
+      setSelectedCityId(live.cityId)
+    }
+  }, [live.active, live.cityId])
+
+  const handleSelectCity = (cityId: CityId) => {
+    hasUserPickedCityRef.current = true
+    setSelectedCityId(cityId)
+  }
+
   const handleSelectCityFromHero = (cityId: CityId) => {
+    hasUserPickedCityRef.current = true
     setSelectedCityId(cityId)
     const section = document.getElementById('roteiro')
     section?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleJumpToLiveCity = () => {
+    hasUserPickedCityRef.current = true
     if (live.active) {
       setSelectedCityId(live.cityId)
     }
@@ -48,7 +64,7 @@ function PublicLandingPage() {
         />
         <RouteMapSection
           selectedCityId={selectedCityId}
-          onSelectCity={setSelectedCityId}
+          onSelectCity={handleSelectCity}
           live={live}
           secondsSinceUpdate={secondsSinceUpdate}
           isStale={isStale}

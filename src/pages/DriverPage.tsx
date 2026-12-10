@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { NetgoMark } from '../components/Navbar'
-import { type CityId, SITE_CONFIG } from '../data/carreata'
+import { type CityId, getDefaultCityId, SITE_CONFIG } from '../data/carreata'
 import { useLiveLocation } from '../hooks/useLiveLocation'
 import {
   type DriverAudienceSummary,
@@ -62,7 +62,7 @@ export function DriverPage() {
   const [authError, setAuthError] = useState('')
   const [verifying, setVerifying] = useState(false)
 
-  const [cityId, setCityId] = useState<CityId>('natal')
+  const [cityId, setCityId] = useState<CityId>(() => getDefaultCityId())
   const [status, setStatus] = useState<Exclude<LiveStatus, 'encerrada'>>(
     'em_andamento',
   )

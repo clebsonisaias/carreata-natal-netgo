@@ -9,6 +9,8 @@ import {
 
 export type CityId = 'natal' | 'macaiba' | 'sao-goncalo'
 
+export type ScheduleStatus = 'past' | 'today' | 'tomorrow' | 'upcoming'
+
 export type StopKind = 'Saída' | 'Passagem' | 'Parada para fotos'
 
 export interface RouteStop {
@@ -26,6 +28,8 @@ export interface CityRoute {
   id: CityId
   cityName: string
   shortName: string
+  eventDate: string
+  scheduleStatus: ScheduleStatus
   dateLabel: string
   shortDate: string
   timeWindow: string
@@ -85,6 +89,123 @@ export interface SiteConfig {
   faqs: FaqItem[]
 }
 
+interface CityScheduleSpec {
+  id: CityId
+  eventDate: string
+  weekdayShort: string
+  dayMonthShort: string
+  fullDateText: string
+}
+
+const CITY_SCHEDULES: Record<CityId, CityScheduleSpec> = {
+  natal: {
+    id: 'natal',
+    eventDate: '2026-12-09',
+    weekdayShort: 'Quarta',
+    dayMonthShort: '09 dez',
+    fullDateText: '9 de dezembro de 2026',
+  },
+  macaiba: {
+    id: 'macaiba',
+    eventDate: '2026-12-10',
+    weekdayShort: 'Quinta',
+    dayMonthShort: '10 dez',
+    fullDateText: '10 de dezembro de 2026',
+  },
+  'sao-goncalo': {
+    id: 'sao-goncalo',
+    eventDate: '2026-12-11',
+    weekdayShort: 'Sexta',
+    dayMonthShort: '11 dez',
+    fullDateText: '11 de dezembro de 2026',
+  },
+}
+
+const ORDERED_CITY_IDS: CityId[] = ['natal', 'macaiba', 'sao-goncalo']
+
+export function getBrazilDateIso(now: Date = new Date()): string {
+  try {
+    const formatted = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Fortaleza',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) {
+      return formatted
+    }
+  } catch {
+    // Fallback to fixed UTC-3 offset
+  }
+  return new Date(now.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+export function formatCitySchedule(
+  spec: Omit<CityScheduleSpec, 'id'>,
+  todayIso: string = getBrazilDateIso(),
+): {
+  eventDate: string
+  scheduleStatus: ScheduleStatus
+  shortDate: string
+  dateLabel: string
+} {
+  const diffDays = Math.round(
+    (Date.parse(`${spec.eventDate}T12:00:00Z`) -
+      Date.parse(`${todayIso}T12:00:00Z`)) /
+      86_400_000,
+  )
+
+  if (diffDays === 0) {
+    return {
+      eventDate: spec.eventDate,
+      scheduleStatus: 'today',
+      shortDate: `Hoje, ${spec.dayMonthShort}`,
+      dateLabel: `Hoje, ${spec.fullDateText}`,
+    }
+  }
+
+  if (diffDays === 1) {
+    return {
+      eventDate: spec.eventDate,
+      scheduleStatus: 'tomorrow',
+      shortDate: `Amanhã, ${spec.dayMonthShort}`,
+      dateLabel: `Amanhã, ${spec.fullDateText}`,
+    }
+  }
+
+  if (diffDays > 1) {
+    return {
+      eventDate: spec.eventDate,
+      scheduleStatus: 'upcoming',
+      shortDate: `${spec.weekdayShort}, ${spec.dayMonthShort}`,
+      dateLabel: `${spec.weekdayShort}, ${spec.fullDateText}`,
+    }
+  }
+
+  return {
+    eventDate: spec.eventDate,
+    scheduleStatus: 'past',
+    shortDate: `Realizada · ${spec.dayMonthShort}`,
+    dateLabel: `Realizada em ${spec.fullDateText}`,
+  }
+}
+
+export function getDefaultCityId(
+  todayIso: string = getBrazilDateIso(),
+): CityId {
+  for (const id of ORDERED_CITY_IDS) {
+    if (CITY_SCHEDULES[id].eventDate === todayIso) {
+      return id
+    }
+  }
+  for (const id of ORDERED_CITY_IDS) {
+    if (CITY_SCHEDULES[id].eventDate > todayIso) {
+      return id
+    }
+  }
+  return 'sao-goncalo'
+}
+
 export const SITE_CONFIG: SiteConfig = {
   brandName: 'Netgo',
   campaignTitle: 'Carreata de Natal Netgo',
@@ -103,8 +224,7 @@ export const SITE_CONFIG: SiteConfig = {
       id: 'natal',
       cityName: 'Natal',
       shortName: 'Natal',
-      dateLabel: 'Hoje, 9 de dezembro de 2026',
-      shortDate: 'Hoje, 09 dez',
+      ...formatCitySchedule(CITY_SCHEDULES.natal),
       timeWindow: '19h00 às 21h30',
       summary:
         'Trajeto oficial do 1º dia (14,6 km) saindo das Quintas pelo Bom Pastor e Zona Oeste até a Rua Campina Grande.',
@@ -162,8 +282,7 @@ export const SITE_CONFIG: SiteConfig = {
       id: 'macaiba',
       cityName: 'Macaíba',
       shortName: 'Macaíba',
-      dateLabel: 'Amanhã, 10 de dezembro de 2026',
-      shortDate: 'Amanhã, 10 dez',
+      ...formatCitySchedule(CITY_SCHEDULES.macaiba),
       timeWindow: '19h00 às 21h15',
       summary:
         'Trajeto oficial completo em Macaíba (34,0 km), saindo de Auta de Souza e passando por Manoel Dias, Ferreiro Torto, Alfredo Mesquita, Campo da Santa Cruz e Campo da Mangueira até a Região Arvoredo.',
@@ -264,8 +383,7 @@ export const SITE_CONFIG: SiteConfig = {
       id: 'sao-goncalo',
       cityName: 'São Gonçalo do Amarante',
       shortName: 'São Gonçalo',
-      dateLabel: 'Sexta, 11 de dezembro de 2026',
-      shortDate: 'Sexta, 11 dez',
+      ...formatCitySchedule(CITY_SCHEDULES['sao-goncalo']),
       timeWindow: '19h00 às 21h30',
       summary: 'Ligando os conjuntos da região leste até a Praça da Matriz no Centro Histórico.',
       stops: [
