@@ -537,7 +537,7 @@ export const SITE_CONFIG: SiteConfig = {
       id: 'faq-2',
       question: 'Em quais locais dá para tirar foto com a carreata parada?',
       answer:
-        'As paradas principais acontecem na Av. Lima e Silva e na chegada da Rua Campina Grande (Natal), em Auta de Souza, Manoel Dias, Alfredo Mesquita, Campo da Santa Cruz, Campo da Mangueira e Região Arvoredo (Macaíba) e na Praça Senador Dinarte Mariz (São Gonçalo do Amarante).',
+        'As paradas principais acontecem na Av. Lima e Silva e na chegada da Rua Campina Grande (Natal), em Manoel Dias, Ferreiro Torto, Alfredo Mesquita, São José, Campo da Santa Cruz e Região Arvoredo (Macaíba) e na Praça Senador Dinarte Mariz (São Gonçalo do Amarante).',
     },
     {
       id: 'faq-3',
