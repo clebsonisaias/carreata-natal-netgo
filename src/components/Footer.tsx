@@ -47,7 +47,17 @@ export function Footer() {
                     {SITE_CONFIG.contactInstagram}
                   </a>
                 </li>
-                <li>WhatsApp / Atendimento: {SITE_CONFIG.contactPhone}</li>
+                <li>
+                  WhatsApp / Atendimento:{' '}
+                  <a
+                    href="https://wa.me/558431902360"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-white/30 underline-offset-2 transition hover:text-white"
+                  >
+                    {SITE_CONFIG.contactPhone}
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

@@ -229,7 +229,7 @@ export const SITE_CONFIG: SiteConfig = {
     'Em dezembro, o comboio iluminado da Netgo percorre Natal, Macaíba e São Gonçalo do Amarante com música, Papai Noel, Mamãe Noel e paradas abertas para fotos em família.',
   routeDisclaimer:
     'Os horários são estimados e o trajeto pode sofrer ajustes em função do trânsito ou do clima.',
-  contactPhone: '(84) 3015-1515',
+  contactPhone: '(84) 3190-2360',
   contactInstagram: '@netgobr',
 
   cities: [
